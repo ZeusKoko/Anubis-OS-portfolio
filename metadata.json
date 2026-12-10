@@ -1,0 +1,6 @@
+{
+  "name": "Afwani (Anubis) — Creative Portfolio",
+  "description": "Interactive macOS-inspired desktop portfolio for Afwani (Anubis) showcasing Film & Production, Gaming, and Music.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
