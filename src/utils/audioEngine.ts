@@ -104,6 +104,51 @@ class AnubisAudioEngine {
       this.stepTimer = null;
     }
   }
+  public playBootSound(): void {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    // 1. Cinematic low sub-bass drone
+    const subOsc = ctx.createOscillator();
+    const subGain = ctx.createGain();
+    const subFilter = ctx.createBiquadFilter();
+    subOsc.type = 'sine';
+    subOsc.frequency.setValueAtTime(55, now);
+    subOsc.frequency.linearRampToValueAtTime(73.42, now + 1.8);
+
+    subFilter.type = 'lowpass';
+    subFilter.frequency.setValueAtTime(220, now);
+
+    subGain.gain.setValueAtTime(0.001, now);
+    subGain.gain.linearRampToValueAtTime(0.2, now + 0.3);
+    subGain.gain.linearRampToValueAtTime(0.001, now + 2.4);
+
+    subOsc.connect(subFilter);
+    subFilter.connect(subGain);
+    subGain.connect(ctx.destination);
+    subOsc.start(now);
+    subOsc.stop(now + 2.5);
+
+    // 2. Startup shimmering chime notes (D minor chord arpeggio)
+    const chimeFreqs = [293.66, 349.23, 440.0, 587.33];
+    chimeFreqs.forEach((freq, idx) => {
+      const chimeTime = now + 1.2 + idx * 0.15;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, chimeTime);
+
+      gain.gain.setValueAtTime(0.001, chimeTime);
+      gain.gain.linearRampToValueAtTime(0.1, chimeTime + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.001, chimeTime + 1.2);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(chimeTime);
+      osc.stop(chimeTime + 1.3);
+    });
+  }
 }
 
 export const audioEngine = new AnubisAudioEngine();

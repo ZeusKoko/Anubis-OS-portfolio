@@ -17,7 +17,7 @@ export const CREATOR_PROFILE = {
   location: 'Nairobi / Global',
   bio: 'Director, Assistant Director, and Editor obsessed with cinema, interactive gaming worlds, and analog soundscapes. Building bold visual stories with rhythm and precision.',
   manifesto: 'Lets just vibe till whenever.',
-  portraitCutoutUrl: '/assets/anubis-cutout.png',
+  portraitCutoutUrl: '/assets/aistudio/mike_prttt_a796612a.png',
   wallpaperUrl: '/assets/aistudio/mike_walpaper2_fa965897.jpg',
 };
 

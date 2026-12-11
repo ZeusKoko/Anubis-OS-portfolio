@@ -348,7 +348,7 @@ export const DisciplineViews: React.FC<DisciplineViewsProps> = ({
               src={CREATOR_PROFILE.portraitCutoutUrl}
               alt="Afwani cutout portrait"
               referrerPolicy="no-referrer"
-              className="relative z-10 h-[92%] object-contain object-bottom"
+              className="relative z-10 w-full h-full object-cover object-bottom translate-y-3 scale-[1.04]"
             />
           </div>
 

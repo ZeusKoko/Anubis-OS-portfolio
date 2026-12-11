@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { BootIntro } from './components/BootIntro';
 import { DesktopShell } from './components/DesktopShell';
 import { DisciplineViews } from './components/DisciplineViews';
 import { MacWindowFrame } from './components/MacWindowFrame';
@@ -30,6 +31,7 @@ const DEFAULT_PREFS: DesktopPreferences = {
 };
 
 export default function App() {
+  const [isBooting, setIsBooting] = useState(true);
   const [windowMode, setWindowMode] = useState<WindowMode>(() =>
     typeof window !== 'undefined'
       ? getInitialWindowModeFromUrl(window.location.search)
@@ -111,14 +113,16 @@ export default function App() {
   };
 
   return (
-    <DesktopShell
-      windowMode={windowMode}
-      activeSection={activeSection}
-      filmGrainOverlay={preferences.filmGrainOverlay}
-      onOpenSection={navigateToSection}
-      onDockPortfolioClick={handleDockPortfolioClick}
-      onOpenContact={() => setContactOpen(true)}
-    >
+    <>
+      {isBooting && <BootIntro onComplete={() => setIsBooting(false)} />}
+      <DesktopShell
+        windowMode={windowMode}
+        activeSection={activeSection}
+        filmGrainOverlay={preferences.filmGrainOverlay}
+        onOpenSection={navigateToSection}
+        onDockPortfolioClick={handleDockPortfolioClick}
+        onOpenContact={() => setContactOpen(true)}
+      >
       <MacWindowFrame
         windowMode={windowMode}
         title={`Afwani (Anubis) — ${getSectionTitle(activeSection)}`}
@@ -193,5 +197,6 @@ export default function App() {
         onClose={() => setContactOpen(false)}
       />
     </DesktopShell>
+    </>
   );
 }

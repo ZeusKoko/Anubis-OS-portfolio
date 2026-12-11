@@ -83,7 +83,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 src={CREATOR_PROFILE.portraitCutoutUrl}
                 alt="Afwani (Anubis) studio cutout portrait"
                 referrerPolicy="no-referrer"
-                className="relative z-10 w-full max-h-[240px] scale-[1.08] origin-bottom object-contain object-bottom drop-shadow-[0_0_18px_rgba(255,248,220,0.85)]"
+                className="relative z-10 w-full h-full object-cover object-bottom translate-y-3 scale-[1.04] drop-shadow-[0_0_18px_rgba(255,248,220,0.85)]"
               />
             </div>
 

@@ -22,15 +22,12 @@ export const MacWindowFrame: React.FC<MacWindowFrameProps> = ({
   sidebar,
   children,
 }) => {
-  const [position, setPosition] = useState<{ x: number; y: number }>(() => {
-    if (typeof window === 'undefined') return { x: 130, y: 46 };
-    const winW = Math.min(1180, window.innerWidth - 48);
-    const winH = Math.min(756, window.innerHeight - 118);
-    return {
-      x: Math.max(24, Math.round((window.innerWidth - winW) / 2)),
-      y: Math.max(44, Math.round((window.innerHeight - winH - 36) / 2) + 12),
-    };
+  const [position, setPosition] = useState<{ x: number | null; y: number | null }>({
+    x: null,
+    y: null,
   });
+
+  const windowRef = useRef<HTMLElement>(null);
 
   const dragRef = useRef<{
     active: boolean;
@@ -42,27 +39,30 @@ export const MacWindowFrame: React.FC<MacWindowFrameProps> = ({
 
   useEffect(() => {
     const onResize = () => {
-      setPosition((prev) => {
-        const winW = Math.min(1180, window.innerWidth - 48);
-        return clampWindowPosition(
-          prev.x,
-          prev.y,
-          window.innerWidth,
-          window.innerHeight,
-          winW
-        );
-      });
+      if (position.x !== null && position.y !== null) {
+        setPosition((prev) => {
+          if (prev.x === null || prev.y === null) return prev;
+          const winW = Math.min(1140, window.innerWidth - 32);
+          return clampWindowPosition(
+            prev.x,
+            prev.y,
+            window.innerWidth,
+            window.innerHeight,
+            winW
+          );
+        });
+      }
     };
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
-  }, []);
+  }, [position.x, position.y]);
 
   useEffect(() => {
     const onPointerMove = (e: PointerEvent) => {
       if (!dragRef.current.active) return;
       const dx = e.clientX - dragRef.current.startX;
       const dy = e.clientY - dragRef.current.startY;
-      const winW = Math.min(1180, window.innerWidth - 48);
+      const winW = Math.min(1140, window.innerWidth - 32);
       setPosition(
         clampWindowPosition(
           dragRef.current.originX + dx,
@@ -95,17 +95,31 @@ export const MacWindowFrame: React.FC<MacWindowFrameProps> = ({
   const handleDragStart = (e: React.PointerEvent<HTMLDivElement>) => {
     if (isMaximized || window.innerWidth < 768) return;
     if ((e.target as HTMLElement).closest('button')) return;
+
+    let startX = position.x;
+    let startY = position.y;
+
+    if ((startX === null || startY === null) && windowRef.current) {
+      const rect = windowRef.current.getBoundingClientRect();
+      startX = rect.left;
+      startY = rect.top;
+      setPosition({ x: startX, y: startY });
+    }
+
     dragRef.current = {
       active: true,
       startX: e.clientX,
       startY: e.clientY,
-      originX: position.x,
-      originY: position.y,
+      originX: startX!,
+      originY: startY!,
     };
   };
 
+  const isPositioned = position.x !== null && position.y !== null;
+
   return (
     <motion.section
+      ref={windowRef}
       role="dialog"
       aria-label={title}
       data-testid="portfolio-mac-window"
@@ -115,15 +129,19 @@ export const MacWindowFrame: React.FC<MacWindowFrameProps> = ({
       style={
         isMaximized
           ? undefined
-          : ({
-              '--win-x': `${position.x}px`,
-              '--win-y': `${position.y}px`,
+          : isPositioned
+          ? ({
+              left: `${position.x}px`,
+              top: `${position.y}px`,
             } as React.CSSProperties)
+          : undefined
       }
       className={
         isMaximized
-          ? 'fixed inset-x-3 top-10 bottom-20 z-20 flex flex-col bg-[#FBF5EB] border-2 border-[#1C1B1B] rounded-2xl brutal-shadow overflow-hidden'
-          : 'fixed inset-x-2 top-10 bottom-20 md:inset-auto md:left-[var(--win-x)] md:top-[var(--win-y)] md:w-[min(1180px,calc(100vw-48px))] md:h-[min(756px,calc(100vh-118px))] z-20 flex flex-col bg-[#FBF5EB] border-2 border-[#1C1B1B] rounded-2xl brutal-shadow overflow-hidden'
+          ? 'fixed inset-x-3 top-11 bottom-20 z-20 flex flex-col bg-[#FBF5EB] border-2 border-[#1C1B1B] rounded-2xl brutal-shadow overflow-hidden'
+          : isPositioned
+          ? 'fixed w-[min(1140px,calc(100vw-32px))] h-[min(720px,calc(100vh-112px))] z-20 flex flex-col bg-[#FBF5EB] border-2 border-[#1C1B1B] rounded-2xl brutal-shadow overflow-hidden'
+          : 'fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(1140px,calc(100vw-32px))] h-[min(720px,calc(100vh-112px))] z-20 flex flex-col bg-[#FBF5EB] border-2 border-[#1C1B1B] rounded-2xl brutal-shadow overflow-hidden'
       }
     >
       {/* Top Mac Window Title Bar */}
